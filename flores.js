@@ -42,8 +42,12 @@
   resize();
 
   const restart = () => { start = performance.now(); petals = []; hint.style.opacity = 0; };
-  window.addEventListener("pointerdown", restart);
-  window.addEventListener("keydown", restart);
+  window.restartFlores = restart;
+  // Las esquinas (abajo izquierda y arriba derecha) son para las cartas.
+  const inCorner = (x, y) =>
+    (x < W * 0.3 && y > H * 0.75) || (x > W * 0.7 && y < H * 0.25);
+  view.addEventListener("pointerdown", e => { if (!inCorner(e.clientX, e.clientY)) restart(); });
+  window.addEventListener("keydown", e => { if (e.target === document.body) restart(); });
   setTimeout(() => (hint.style.opacity = 0), 9000);
 
   // ---------- utilidades ----------

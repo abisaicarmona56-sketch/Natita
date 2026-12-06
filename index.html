@@ -4,9 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flores para ti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cartas.css">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-  canvas { display: block; width: 100vw; height: 100vh; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: manipulation; }
   #hint {
     position: fixed; top: 14px; left: 0; right: 0; text-align: center;
     font: 12px/1.2 ui-monospace, Menlo, Consolas, monospace; color: #444;
@@ -17,6 +21,62 @@
 <body>
 <canvas id="c"></canvas>
 <div id="hint">toca la pantalla para que vuelvan a crecer</div>
+
+<div id="buzon" aria-hidden="true">✉</div>
+
+<!-- Cartas para leer (doble toque abajo a la izquierda) -->
+<section id="lectura" class="capa" hidden>
+  <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+  <div id="lista">
+    <h2>cartas para ti</h2>
+    <div id="sobres"></div>
+  </div>
+  <div id="escena" hidden>
+    <div class="sobre" id="sobreGrande">
+      <div class="atras"></div>
+      <div class="papel"></div>
+      <div class="frente"></div>
+      <div class="solapa"><span class="sello">♥</span></div>
+    </div>
+    <article class="hoja" id="hoja" hidden>
+      <div class="fecha" id="hojaFecha"></div>
+      <h3 id="hojaTitulo"></h3>
+      <div class="texto" id="hojaTexto"></div>
+      <button class="volver" id="volver">volver a las cartas</button>
+    </article>
+  </div>
+</section>
+
+<!-- Escribir cartas (doble toque arriba a la derecha) -->
+<section id="escritura" class="capa" hidden>
+  <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+  <div class="panel">
+    <h2>escribir una carta</h2>
+    <input id="nuevoTitulo" type="text" placeholder="Título (opcional)" maxlength="80">
+    <textarea id="nuevoTexto" rows="10" placeholder="Escribe aquí lo que quieras decirle…"></textarea>
+    <button id="guardar" class="boton">Guardar carta</button>
+    <p id="estado" class="estado" role="status"></p>
+
+    <h3>cartas guardadas</h3>
+    <ul id="guardadas"></ul>
+
+    <details id="config">
+      <summary>Llave de GitHub</summary>
+      <p>Las cartas se guardan en tu repositorio para que Nat las vea desde su teléfono.
+        Para eso esta página necesita una llave (token) de GitHub. Solo se guarda en este navegador.</p>
+      <ol>
+        <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+        <li>En "Repository access" elige "Only select repositories" y escoge <b>Natita</b>.</li>
+        <li>En "Permissions" > "Contents" elige <b>Read and write</b>.</li>
+        <li>Genera la llave, cópiala y pégala aquí.</li>
+      </ol>
+      <input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
+      <button id="guardarToken" class="boton chico">Guardar llave</button>
+    </details>
+  </div>
+</section>
+
 <script src="flores.js"></script>
+<script src="cartas.js"></script>
 </body>
 </html>
