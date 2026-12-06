@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flores para ti</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hint {
+    position: fixed; top: 14px; left: 0; right: 0; text-align: center;
+    font: 12px/1.2 ui-monospace, Menlo, Consolas, monospace; color: #444;
+    pointer-events: none; transition: opacity 1s;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hint">toca la pantalla para que vuelvan a crecer</div>
+<script src="flores.js"></script>
+</body>
+</html>
