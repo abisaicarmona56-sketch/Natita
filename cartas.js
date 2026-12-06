@@ -130,31 +130,57 @@
   const espera = ms => new Promise(r => setTimeout(r, ms));
   let escribiendo = null;
 
-  async function abrirCarta(c) {
+  let actual = null, fase = 0;
+
+  function abrirCarta(c) {
     const l = leidas(); l.add(c.id); store.set("cartasLeidas", [...l]); actualizarBuzon();
     $("lista").hidden = true;
     $("escena").hidden = false;
-    const sobre = $("sobreGrande"), hoja = $("hoja");
+    const sobre = $("sobreGrande");
     sobre.hidden = false;
     sobre.className = "sobre";
-    hoja.hidden = true;
-    const yo = (escribiendo = {});
-    await espera(450);
+    $("tocaSobre").hidden = false;
+    $("hoja").hidden = true;
+    actual = c; fase = 0;
+    escribiendo = {};
+    const yo = escribiendo;
+    setTimeout(() => { if (escribiendo === yo && fase === 0) abrirSobre(); }, 900);
+  }
+
+  // Abre el sobre: se levanta la solapa, sale la carta y se despliega.
+  async function abrirSobre() {
+    if (fase === 1) return mostrarHoja();   // segundo toque: directo a la carta
+    if (fase !== 0) return;
+    fase = 1;
+    const yo = escribiendo, sobre = $("sobreGrande");
+    $("tocaSobre").hidden = true;
     sobre.classList.add("abierto");
     await espera(750);
+    if (escribiendo !== yo || fase !== 1) return;
     sobre.classList.add("saliendo");
     await espera(1100);
+    if (escribiendo !== yo || fase !== 1) return;
     sobre.classList.add("fuera");
-    await espera(500);
-    if (escribiendo !== yo) return;
-    sobre.hidden = true;
+    await espera(550);
+    if (escribiendo !== yo || fase !== 1) return;
+    mostrarHoja();
+  }
+
+  async function mostrarHoja() {
+    if (fase === 2) return;
+    fase = 2;
+    const c = actual, yo = escribiendo, hoja = $("hoja");
+    $("sobreGrande").hidden = true;
+    $("tocaSobre").hidden = true;
     $("hojaFecha").textContent = fechaBonita(c.fecha);
     $("hojaTitulo").textContent = c.titulo || "";
     $("hojaTexto").textContent = "";
     hoja.hidden = false;
     await espera(700);
-    maquina(c.texto || "", yo);
+    if (escribiendo === yo) maquina(c.texto || "", yo);
   }
+
+  $("sobreGrande").addEventListener("click", abrirSobre);
 
   // Sonido suave de tecla
   let audio;

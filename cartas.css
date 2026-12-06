@@ -43,8 +43,8 @@
 .vacio { text-align: center; color: #b99aa6; padding: 24px; line-height: 1.6; }
 
 /* ---------- sobre grande ---------- */
-#escena { min-height: 100%; display: grid; place-items: center; padding: 60px 16px 40px; box-sizing: border-box; }
-.sobre { position: relative; width: min(340px, 82vw); aspect-ratio: 1.55; perspective: 900px; }
+#escena { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 60px 16px 40px; box-sizing: border-box; }
+.sobre { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; width: min(340px, 82vw); aspect-ratio: 1.55; perspective: 900px; }
 .sobre > div { position: absolute; inset: 0; border-radius: 6px; }
 .sobre .atras { background: #d9b29d; }
 .sobre .papel {
@@ -68,6 +68,9 @@
 .sobre.saliendo .papel { transform: translateY(-62%); }
 .sobre.fuera { animation: bajar .6s ease-in forwards; }
 @keyframes bajar { to { transform: translateY(40vh); opacity: 0; } }
+
+.toca { margin: 0; color: #ffc2dc; font-size: 15px; animation: latido 2.2s ease-in-out infinite; }
+.toca[hidden], .sobre[hidden] { display: none; }
 
 /* ---------- hoja ---------- */
 .hoja {
@@ -113,5 +116,5 @@ details summary { cursor: pointer; color: #ffc2dc; font-size: 16px; }
 details a { color: #ff9cc4; overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: reduce) {
-  .capa, .hoja, .sobre .papel, .sobre .solapa, #buzon.nueva { animation: none !important; transition: none !important; }
+  #buzon.nueva, .toca { animation: none; }
 }
