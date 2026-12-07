@@ -87,7 +87,10 @@
     { kind: "margarita", hues: [0, 330, 0, 50, 0, 300, 0], sats: [5, 70, 5, 90, 5, 55, 5] },
     { kind: "gerbera", hues: [355, 25, 320, 50, 10, 290, 335], sats: [90, 100, 85, 100, 95, 70, 90] },
     { kind: "perrito", hues: [340, 45, 15, 300, 0, 320, 30], sats: [80, 95, 95, 65, 10, 75, 90] },
-    { kind: "mixto", kinds: ["rosa", "gerbera", "tulipan", "girasol", "perrito", "margarita", "gerbera"] },
+    { kind: "lirio", hues: [0, 340, 25, 320, 45, 0, 350], sats: [10, 75, 95, 70, 95, 10, 85] },
+    { kind: "lavanda", hues: [270, 265, 280, 260, 275, 285, 268], sats: [55, 60, 50, 55, 60, 45, 55] },
+    { kind: "cerezo", hues: [340, 345, 335, 0, 340, 330, 345], sats: [80, 70, 85, 15, 75, 80, 70] },
+    { kind: "mixto", kinds: ["rosa", "lirio", "tulipan", "girasol", "cerezo", "margarita", "gerbera"] },
   ];
   const ORIGINAL = ROSES.map(f => ({ hue: f.hue, sat: f.sat }));
   let ramo = -1;
@@ -103,6 +106,8 @@
       if (R.kinds && f.kind === "girasol") { f.hue = 45; f.sat = 100; }
       if (R.kinds && f.kind === "margarita") { f.sat = 5; }
       if (R.kinds && f.kind === "gerbera") { f.hue = 25; f.sat = 100; }
+      if (R.kinds && f.kind === "lirio") { f.hue = 0; f.sat = 10; }
+      if (R.kinds && f.kind === "cerezo") { f.hue = 340; f.sat = 80; }
     });
   }
   siguienteRamo();
@@ -267,6 +272,90 @@
     }
   }
 
+  // Lirio: estrella de 6 pétalos en punta, con pintitas y estambres
+  function drawLirio(ctx, x, y, R, hue, sat, p, rot) {
+    const r = R * 1.1 * p;
+    if (r < 0.3) return;
+    const L = sat < 30 ? 88 : 60;
+    for (let i = 0; i < 6; i++) {
+      const a = rot + i / 6 * Math.PI * 2 + (i % 2) * 0.1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      const g = ctx.createLinearGradient(0, 0, r, 0);
+      g.addColorStop(0, hsl(sat < 30 ? 50 : hue, sat < 30 ? 70 : sat, sat < 30 ? 70 : L - 20));
+      g.addColorStop(1, hsl(hue, sat, L + 8));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(r * 0.45, -r * 0.28, r, 0);
+      ctx.quadraticCurveTo(r * 0.45, r * 0.28, 0, 0);
+      ctx.fill();
+      ctx.fillStyle = hsl(hue, sat < 30 ? 60 : sat, sat < 30 ? 55 : L - 30);
+      for (const d of [0.35, 0.5]) { ctx.beginPath(); ctx.arc(r * d, (d - 0.42) * r * 0.3, r * 0.035, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+    ctx.strokeStyle = hsl(90, 50, 55);
+    ctx.lineWidth = r * 0.03;
+    ctx.fillStyle = hsl(25, 80, 35);
+    for (let i = 0; i < 5; i++) {
+      const a = rot * 2 + i * 1.25;
+      const ex = x + Math.cos(a) * r * 0.42, ey = y + Math.sin(a) * r * 0.42;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(ex, ey, r * 0.07, r * 0.035, a, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Lavanda: espiga alta de bolitas moradas
+  function drawLavanda(ctx, x, y, R, hue, sat, p, rot) {
+    const n = 11;
+    for (let i = 0; i < n; i++) {
+      const q = clamp(p * 1.5 - i * 0.06, 0, 1);
+      if (q <= 0) continue;
+      const fy = y + R * 0.9 - i * R * 0.21;
+      const w = R * (0.32 - i * 0.017) * q;
+      for (const side of [-1, 1]) {
+        const fx = x + side * w * 0.55 + Math.sin(i + rot) * R * 0.05;
+        const g = ctx.createRadialGradient(fx - w * 0.2, fy - w * 0.2, 0, fx, fy, w * 0.6);
+        g.addColorStop(0, hsl(hue, sat, 72));
+        g.addColorStop(1, hsl(hue, sat, 38));
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(fx, fy, w * 0.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
+  // Cerezo: racimo de florecitas de 5 pétalos con muesca
+  function drawCerezo(ctx, x, y, R, hue, sat, p, rot) {
+    const L = sat < 30 ? 92 : 80;
+    const flor = (cx, cy, r, a0) => {
+      if (r < 0.2) return;
+      for (let i = 0; i < 5; i++) {
+        const a = a0 + i / 5 * Math.PI * 2;
+        const px = cx + Math.cos(a) * r * 0.5, py = cy + Math.sin(a) * r * 0.5;
+        const g = ctx.createRadialGradient(cx, cy, 0, px, py, r * 0.55);
+        g.addColorStop(0, hsl(hue, sat, L - 22));
+        g.addColorStop(1, hsl(hue, sat, L));
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(px, py, r * 0.42, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#000";
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r * 0.98, cy + Math.sin(a) * r * 0.98, r * 0.1, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = hsl(hue, sat, 45);
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hsl(50, 100, 60);
+      for (let i = 0; i < 5; i++) {
+        const a = a0 + 0.6 + i * 1.26;
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r * 0.25, cy + Math.sin(a) * r * 0.25, r * 0.05, 0, Math.PI * 2); ctx.fill();
+      }
+    };
+    const pos = [[0, 0, 0.62], [-0.55, 0.35, 0.45], [0.55, 0.3, 0.45], [-0.2, -0.6, 0.42], [0.42, -0.5, 0.36]];
+    pos.forEach(([dx, dy, k], i) => {
+      const q = easeBack(clamp(p * 1.4 - i * 0.1, 0, 1));
+      flor(x + dx * R, y + dy * R, R * k * q, rot + i);
+    });
+  }
+
   function drawFlower(ctx, f, x, y, p, rot) {
     switch (f.kind) {
       case "tulipan": return drawTulip(ctx, x, y, f.r, f.hue, f.sat, p);
@@ -283,6 +372,9 @@
         ctx.beginPath(); ctx.arc(x, y, f.r * 1.05 * p * 0.2, 0, Math.PI * 2); ctx.fill();
         return;
       case "perrito": return drawPerrito(ctx, x, y, f.r, f.hue, f.sat, p, rot);
+      case "lirio": return drawLirio(ctx, x, y, f.r, f.hue, f.sat, p, rot);
+      case "lavanda": return drawLavanda(ctx, x, y, f.r, f.hue, f.sat, p, rot);
+      case "cerezo": return drawCerezo(ctx, x, y, f.r, f.hue, f.sat, p, rot);
       default: return drawRose(ctx, x, y, f.r, f.hue, f.sat, p, rot);
     }
   }
