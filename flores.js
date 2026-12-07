@@ -41,7 +41,7 @@
   window.addEventListener("resize", resize);
   resize();
 
-  const restart = () => { start = performance.now(); petals = []; hint.style.opacity = 0; };
+  const restart = () => { siguienteRamo(); start = performance.now(); petals = []; hint.style.opacity = 0; };
   window.restartFlores = restart;
   // Las esquinas (abajo izquierda y arriba derecha) son para las cartas.
   const inCorner = (x, y) =>
@@ -78,6 +78,34 @@
     { hx: 10,  hy: -77, r: 2.2, hue: 200, delay: 5.4 },
   ];
   ROSES.forEach((f, i) => { f.phase = i * 1.7; f.rot = i * 0.9; f.bx = f.hx * 0.25; });
+
+  // Tipos de ramo: cambian cada vez que vuelven a crecer.
+  const RAMOS = [
+    { kind: "rosa" },
+    { kind: "tulipan", hues: [350, 320, 48, 20, 285, 0, 340], sats: [85, 75, 95, 95, 60, 10, 80] },
+    { kind: "girasol", hues: [45, 40, 48, 38, 46, 42, 50], sats: [100, 95, 100, 95, 100, 95, 100] },
+    { kind: "margarita", hues: [0, 330, 0, 50, 0, 300, 0], sats: [5, 70, 5, 90, 5, 55, 5] },
+    { kind: "gerbera", hues: [355, 25, 320, 50, 10, 290, 335], sats: [90, 100, 85, 100, 95, 70, 90] },
+    { kind: "perrito", hues: [340, 45, 15, 300, 0, 320, 30], sats: [80, 95, 95, 65, 10, 75, 90] },
+    { kind: "mixto", kinds: ["rosa", "gerbera", "tulipan", "girasol", "perrito", "margarita", "gerbera"] },
+  ];
+  const ORIGINAL = ROSES.map(f => ({ hue: f.hue, sat: f.sat }));
+  let ramo = -1;
+  try { ramo = +(localStorage.getItem("ramoFlores") ?? -1); } catch {}
+  function siguienteRamo() {
+    ramo = (ramo + 1) % RAMOS.length;
+    try { localStorage.setItem("ramoFlores", ramo); } catch {}
+    const R = RAMOS[ramo];
+    ROSES.forEach((f, i) => {
+      f.kind = R.kinds ? R.kinds[i] : R.kind;
+      f.hue = R.hues ? R.hues[i] : ORIGINAL[i].hue;
+      f.sat = R.sats ? R.sats[i] : ORIGINAL[i].sat;
+      if (R.kinds && f.kind === "girasol") { f.hue = 45; f.sat = 100; }
+      if (R.kinds && f.kind === "margarita") { f.sat = 5; }
+      if (R.kinds && f.kind === "gerbera") { f.hue = 25; f.sat = 100; }
+    });
+  }
+  siguienteRamo();
   SMALL.forEach((f, i) => { f.phase = i * 2.3 + 1; f.rot = i; f.bx = f.hx * 0.2; });
 
   function stemPoint(f, p, sway) {
@@ -163,6 +191,102 @@
     ctx.beginPath(); ctx.arc(x, y, r * 0.08, 0, Math.PI * 2); ctx.fill();
   }
 
+  function drawTulip(ctx, x, y, R, hue, sat, p) {
+    const r = R * p;
+    if (r < 0.3) return;
+    const L = sat < 30 ? 85 : 52;
+    const petal = (dx, ang, light) => {
+      ctx.save();
+      ctx.translate(x + dx * r, y + r * 0.15);
+      ctx.rotate(ang);
+      const g = ctx.createLinearGradient(0, r * 0.6, 0, -r * 0.9);
+      g.addColorStop(0, hsl(hue, sat, L - 22));
+      g.addColorStop(1, hsl(hue, sat, L + light));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.6);
+      ctx.bezierCurveTo(-r * 0.6, r * 0.4, -r * 0.5, -r * 0.5, 0, -r * 0.95);
+      ctx.bezierCurveTo(r * 0.5, -r * 0.5, r * 0.6, r * 0.4, 0, r * 0.6);
+      ctx.fill();
+      ctx.restore();
+    };
+    petal(-0.3, -0.35, 4);
+    petal(0.3, 0.35, 4);
+    petal(0, 0, 16);
+    ctx.strokeStyle = hsl(hue, sat, L - 32);
+    ctx.lineWidth = r * 0.07;
+    ctx.beginPath(); ctx.moveTo(x - r * 0.15, y - r * 0.55); ctx.quadraticCurveTo(x, y + r * 0.2, x + r * 0.15, y - r * 0.55); ctx.stroke();
+  }
+
+  function drawRadial(ctx, x, y, R, p, rot, n, petalCol, petalDark, len, wid, center, centerDark, cr) {
+    const r = R * p;
+    if (r < 0.3) return;
+    for (let layer = 0; layer < 2; layer++) {
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i + layer * 0.5) / n * Math.PI * 2;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(a);
+        const g = ctx.createLinearGradient(r * cr, 0, r * len, 0);
+        g.addColorStop(0, layer ? petalDark : petalCol);
+        g.addColorStop(1, petalCol);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(r * (cr + len) / 2, 0, r * (len - cr) / 2 + r * 0.05, r * wid * (layer ? 0.9 : 1), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    const g = ctx.createRadialGradient(x - r * 0.1, y - r * 0.1, 0, x, y, r * cr);
+    g.addColorStop(0, center);
+    g.addColorStop(1, centerDark);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r * cr, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Perrito (boca de dragón): espiga de florecitas, más chicas hacia la punta
+  function drawPerrito(ctx, x, y, R, hue, sat, p, rot) {
+    const L = sat < 30 ? 86 : 58;
+    const n = 6;
+    for (let i = 0; i < n; i++) {
+      const q = clamp(p * 1.4 - i * 0.12, 0, 1);
+      if (q <= 0) continue;
+      const k = 1 - i / n;
+      const r = R * (0.28 + 0.3 * k) * q;
+      const fy = y + R * 0.9 - i * R * 0.42;
+      const fx = x + Math.sin(i * 1.7 + rot) * R * 0.18;
+      for (const side of [-1, 1]) {
+        const g = ctx.createRadialGradient(fx + side * r * 0.4, fy - r * 0.2, 0, fx + side * r * 0.4, fy, r);
+        g.addColorStop(0, hsl(hue, sat, L + 14));
+        g.addColorStop(1, hsl(hue, sat, L - 18));
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.ellipse(fx + side * r * 0.45, fy, r * 0.7, r * 0.6, side * 0.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = hsl(50, 100, 62);
+      ctx.beginPath(); ctx.arc(fx, fy + r * 0.35, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawFlower(ctx, f, x, y, p, rot) {
+    switch (f.kind) {
+      case "tulipan": return drawTulip(ctx, x, y, f.r, f.hue, f.sat, p);
+      case "girasol":
+        return drawRadial(ctx, x, y, f.r * 1.05, p, rot, 14, hsl(f.hue, f.sat, 55), hsl(f.hue - 12, f.sat, 40),
+          1, 0.17, hsl(28, 60, 30), hsl(20, 70, 12), 0.42);
+      case "margarita":
+        return drawRadial(ctx, x, y, f.r * 0.95, p, rot, 13, hsl(f.hue, f.sat, 92), hsl(f.hue, f.sat, 70),
+          1, 0.13, hsl(50, 100, 62), hsl(35, 95, 40), 0.26);
+      case "gerbera":
+        drawRadial(ctx, x, y, f.r * 1.05, p, rot, 18, hsl(f.hue, f.sat, 58), hsl(f.hue, f.sat, 42),
+          1, 0.11, hsl(50, 100, 55), hsl(40, 90, 40), 0.36);
+        ctx.fillStyle = hsl(90, 45, 14);
+        ctx.beginPath(); ctx.arc(x, y, f.r * 1.05 * p * 0.2, 0, Math.PI * 2); ctx.fill();
+        return;
+      case "perrito": return drawPerrito(ctx, x, y, f.r, f.hue, f.sat, p, rot);
+      default: return drawRose(ctx, x, y, f.r, f.hue, f.sat, p, rot);
+    }
+  }
+
   function drawSmall(ctx, x, y, R, hue, p, rot) {
     const r = R * easeBack(p);
     if (r < 0.2) return;
@@ -217,7 +341,7 @@
       q.y += q.vy * dt;
       q.x += (q.vx + Math.sin(t * 2 + q.a) * 2) * dt;
       q.a += dt * 2;
-      ctx.fillStyle = hsl(q.hue, q.sat, q.sat < 30 ? 85 : 60);
+      ctx.fillStyle = hsl(q.hue, q.sat, q.sat < 30 ? 88 : 60);
       ctx.beginPath();
       ctx.ellipse(q.x, q.y, q.w, q.w * 0.55, q.a, 0, Math.PI * 2);
       ctx.fill();
@@ -300,7 +424,7 @@
       const bp = prog(t, f.delay + 1.2, 1.1);
       const [x, y] = res.tip;
       const rot = f.rot + Math.sin(t * 0.5 + f.phase) * 0.08;
-      if (f.r > 4) drawRose(sctx, x, y, f.r, f.hue, f.sat, easeBack(bp), rot);
+      if (f.r > 4) drawFlower(sctx, f, x, y, easeBack(bp), rot);
       else drawSmall(sctx, x, y, f.r, f.hue, bp, rot);
     }
     sctx.restore();
