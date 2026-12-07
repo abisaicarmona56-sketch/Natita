@@ -118,3 +118,5 @@ details a { color: #ff9cc4; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   #buzon.nueva, .toca { animation: none; }
 }
+.panel .check { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; font-size: 15px; cursor: pointer; }
+.panel .check input { width: 22px; height: 22px; margin: 0; accent-color: #d63c6c; }

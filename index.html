@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cartas.css?v=2">
+<link rel="stylesheet" href="cartas.css?v=3">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; touch-action: manipulation; }
@@ -55,6 +55,7 @@
     <h2>escribir una carta</h2>
     <input id="nuevoTitulo" type="text" placeholder="Título (opcional)" maxlength="80">
     <textarea id="nuevoTexto" rows="10" placeholder="Escribe aquí lo que quieras decirle…"></textarea>
+    <label class="check"><input id="avisar" type="checkbox" checked> Avisarle a Nat en su celular</label>
     <button id="guardar" class="boton">Guardar carta</button>
     <p id="estado" class="estado" role="status"></p>
 
@@ -77,7 +78,7 @@
   </div>
 </section>
 
-<script src="flores.js?v=2"></script>
-<script src="cartas.js?v=2"></script>
+<script src="flores.js?v=3"></script>
+<script src="cartas.js?v=3"></script>
 </body>
 </html>

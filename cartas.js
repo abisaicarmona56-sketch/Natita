@@ -5,6 +5,23 @@
   const REPO = "abisaicarmona56-sketch/Natita";
   const API = `https://api.github.com/repos/${REPO}/contents/cartas.json`;
   const $ = id => document.getElementById(id);
+  // Canal de avisos en ntfy.sh: Nat se suscribe a este nombre en la app ntfy.
+  const NTFY_TEMA = "natita-cartas-i3po59s0w0";
+  const PAGINA = "https://abisaicarmona56-sketch.github.io/Natita/";
+
+  async function avisar(carta) {
+    const r = await fetch("https://ntfy.sh/", {
+      method: "POST",
+      body: JSON.stringify({
+        topic: NTFY_TEMA,
+        title: "Tienes una carta nueva 💌",
+        message: carta.titulo ? `«${carta.titulo}» te está esperando en tu sobre.` : "Te está esperando en tu sobre.",
+        tags: ["love_letter"],
+        click: PAGINA,
+      }),
+    });
+    if (!r.ok) throw new Error(r.status);
+  }
 
   let cartas = [];
   let sha = null;
@@ -277,6 +294,10 @@
       $("nuevoTexto").value = "";
       $("nuevoTitulo").value = "";
       $("estado").textContent = "¡Guardada! Nat ya la puede ver.";
+      if ($("avisar").checked) {
+        try { await avisar(carta); $("estado").textContent = "¡Guardada y le llegó el aviso a Nat!"; }
+        catch { $("estado").textContent = "Carta guardada, pero no se pudo mandar el aviso."; }
+      }
       pintarGuardadas();
     } catch (err) {
       $("estado").textContent = err.message;
